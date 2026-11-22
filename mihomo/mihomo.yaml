@@ -1,0 +1,338 @@
+# 锚点
+BaseProvider: &BaseProvider {type: http, interval: 86400, proxy: "订阅更新", health-check: {enable: true, url: "https://www.apple.com/library/test/success.html", interval: 300, timeout: 1000, tolerance: 100}}
+
+SelectAll: &SelectAll {type: select, include-all: true, exclude-type: "dns"}
+AutoAll: &AutoAll {type: url-test, include-all: true, interval: 200, lazy: true, url: "https://www.apple.com/library/test/success.html", hidden: true}
+
+FilterHK: &FilterHK "(?i)(🇭🇰|香港|\bhk\b|hong ?kong)"
+FilterTW: &FilterTW "(?i)(🇹🇼|台湾|\btw\b|taiwan)"
+FilterSG: &FilterSG "(?i)(🇸🇬|新加坡|\bsg\b|singapore)"
+FilterJP: &FilterJP "(?i)(🇯🇵|日本|\bjp\b|japan|东京)"
+FilterUS: &FilterUS "(?i)(🇺🇸|美国|\bus\b|united ?states)"
+FilterOT: &FilterOT "(?i)(🇭🇰|香港|\bhk\b|hongkong|hong kong|🇹🇼|台湾|\btw\b|taiwan|🇸🇬|新加坡|\bsg\b|singapore|🇯🇵|日本|\bjp\b|japan|东京|🇺🇸|美国|\bus\b|united ?states)"
+
+BaseProxy: &BaseProxy {type: select, proxies: [主要选择, 香港策略, 台湾策略, 狮城策略, 日本策略, 美国策略, 其他策略, 国内直连]}
+
+proxy-providers:
+  proxy1: {<<: *BaseProvider, path: ./proxy_provider/proxy1.yaml, url: ""}
+
+mixed-port: 7890
+redir-port: 9797
+tproxy-port: 9898
+mode: Rule
+bind-address: '*'
+ipv6: true
+allow-lan: true
+unified-delay: true
+tcp-concurrent: true
+log-level: silent
+find-process-mode: strict
+keep-alive-interval: 15
+keep-alive-idle: 600
+external-controller: 127.0.0.1:9090
+secret: ""
+external-ui: ./dashboard
+external-ui-url: "https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip"
+
+listeners:
+  - name: proxy-in
+    type: mixed
+    port: 7891
+    listen: 0.0.0.0
+    udp: true
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
+tun:
+  enable: true
+  device: "meta"
+  stack: "gvisor"
+  dns-hijack: [any:53, tcp://any:53]
+  udp-timeout: 300
+  auto-route: true
+  auto-redirect: true
+  auto-detect-interface: true
+  strict-route: false
+  mtu: 1500
+
+dns:
+  enable: true
+  ipv6: true
+  prefer-h3: true
+  cache-algorithm: arc
+  listen: 0.0.0.0:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 28.0.0.1/8
+  fake-ip-range6: fc00::/18
+  fake-ip-filter:
+    - "rule-set:Fake-IP-Filter"
+    - "rule-set:cn_domain"
+    - "+.mtalk.google.com"
+  proxy-server-nameserver:
+    - https://doh.360.cn/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver-policy:
+    "rule-set:cn_domain":
+      - https://doh.360.cn/dns-query
+      - https://dns.alidns.com/dns-query
+    "rule-set:awavenue":
+      - rcode://success
+  nameserver:
+    - https://cloudflare-dns.com/dns-query#DNS
+
+proxies:
+  - {name: DNS_Hijack, type: dns}
+
+proxy-groups:
+  - name: 主要选择
+    type: select
+    proxies: [香港策略, 台湾策略, 狮城策略, 日本策略, 美国策略, 其他策略, 国内直连]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Star.png
+
+  - name: EMBY
+    <<: *BaseProxy
+    include-all: true
+    exclude-type: "dns"
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Emby.png
+
+  - name: Ai
+    <<: *BaseProxy
+    include-all: true
+    exclude-type: "dns"
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/AI.png
+
+  - name: FCM推送
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Mail.png
+
+  - name: CloudFlare
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Cloudflare.png
+
+  - name: 谷歌服务
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Google_Search.png
+
+  - name: 微软服务
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Microsoft.png
+
+  - name: 国外代理
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Global.png
+
+  - name: 国内直连
+    type: select
+    proxies: [DIRECT, REJECT]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/China.png
+
+  - name: DNS
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Domestic.png
+
+  - name: 订阅更新
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Proxy.png
+
+  - name: 广告拦截
+    type: select
+    proxies: [REJECT, REJECT-DROP, PASS]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Reject.png
+
+  - name: 漏网之鱼
+    <<: *BaseProxy
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Final.png
+
+# 分流策略
+  - name: 香港策略
+    <<: *SelectAll
+    filter: *FilterHK
+    proxies: [香港自动]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Hong_Kong.png
+
+  - name: 台湾策略
+    <<: *SelectAll
+    filter: *FilterTW
+    proxies: [台湾自动]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Taiwan.png
+
+  - name: 狮城策略
+    <<: *SelectAll
+    filter: *FilterSG
+    proxies: [狮城自动]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Singapore.png
+
+  - name: 日本策略
+    <<: *SelectAll
+    filter: *FilterJP
+    proxies: [日本自动]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Japan.png
+
+  - name: 美国策略
+    <<: *SelectAll
+    filter: *FilterUS
+    proxies: [美国自动]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/United_States.png
+
+  - name: 其他策略
+    <<: *SelectAll
+    exclude-filter: *FilterOT
+    proxies: [其他自动]
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Area.png
+
+# 区域自动
+  - name: 香港自动
+    <<: *AutoAll
+    filter: *FilterHK
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/HK.png
+
+  - name: 台湾自动
+    <<: *AutoAll
+    filter: *FilterTW
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/TW.png
+
+  - name: 狮城自动
+    <<: *AutoAll
+    filter: *FilterSG
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/SG.png
+
+  - name: 日本自动
+    <<: *AutoAll
+    filter: *FilterJP
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/JP.png
+
+  - name: 美国自动
+    <<: *AutoAll
+    filter: *FilterUS
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/US.png
+
+  - name: 其他自动
+    <<: *AutoAll
+    exclude-filter: *FilterOT
+    icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Filter.png
+
+classical: &classical {type: http, behavior: classical, format: yaml, interval: 86400}
+ipcidr: &ipcidr {type: http, behavior: ipcidr, format: mrs, interval: 86400}
+domain: &domain {type: http, behavior: domain, format: mrs, interval: 86400}
+
+rule-providers:
+  Emby:
+    <<: *classical
+    path: ./rule_provider/Emby.yaml
+    url: "https://gist.githubusercontent.com/uonou/8be8ddc18f7d87b652608f3a02c7be86/raw/emby.yaml"
+
+  Ai:
+    <<: *domain
+    path: ./rule_provider/ai.mrs
+    url: "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/refs/heads/mihomo-ruleset/ai.mrs"
+
+  Fake-IP-Filter:
+    <<: *domain
+    path: ./rule_provider/Fake-IP-Filter.mrs
+    url: "https://github.com/DustinWin/ruleset_geodata/raw/refs/heads/mihomo-ruleset/fakeip-filter.mrs"
+
+  cloudflare_ip:
+    <<: *ipcidr
+    path: ./rule_provider/cloudflare_ip.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/cloudflare.mrs"
+
+  cloudflare_domain:
+    <<: *domain
+    path: ./rule_provider/cloudflare_domain.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/cloudflare.mrs"
+
+  google_ip:
+    <<: *ipcidr
+    path: ./rule_provider/google_ip.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/google.mrs"
+
+  google_domain:
+    <<: *domain
+    path: ./rule_provider/google_domain.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/google.mrs"
+
+  microsoft_domain:
+    <<: *domain
+    path: ./rule_provider/microsoft_domain.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/microsoft.mrs"
+  
+  proxy:
+    <<: *domain
+    path: ./rule_provider/proxy.mrs
+    url: "https://github.com/DustinWin/ruleset_geodata/raw/refs/heads/mihomo-ruleset/proxy.mrs"
+
+  cn_ip:
+    <<: *ipcidr
+    path: ./rule_provider/cn_ip.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/cn.mrs"
+
+  private_ip:
+    <<: *ipcidr
+    path: ./rule_provider/private_ip.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/private.mrs"
+
+  cn_domain:
+    <<: *domain
+    path: ./rule_provider/cn_domain.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/cn.mrs"
+
+  private_domain:
+    <<: *domain
+    path: ./rule_provider/private_domain.mrs
+    url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/private.mrs"
+
+  awavenue:
+    <<: *domain
+    path: ./rule_provider/awavenue.mrs
+    url: "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs"
+  
+rules:
+  - DST-PORT,53,DNS_Hijack
+  - IN-NAME,proxy-in,订阅更新
+  # Muse / Meta 全家桶（与 Surge 版 Muse.list 同步的 20 条，走 Ai 组，置于广告规则之前）
+  - DOMAIN-SUFFIX,muse.ai,Ai
+  - DOMAIN-SUFFIX,meta.ai,Ai
+  - DOMAIN-SUFFIX,metaaivm.com,Ai
+  - DOMAIN-SUFFIX,meta.com,Ai
+  - DOMAIN-SUFFIX,metaaiusercontent.com,Ai
+  - DOMAIN-SUFFIX,atmeta.com,Ai
+  - DOMAIN-SUFFIX,llama.com,Ai
+  - DOMAIN-SUFFIX,llamameta.net,Ai
+  - DOMAIN-SUFFIX,instagram.com,Ai
+  - DOMAIN-SUFFIX,cdninstagram.com,Ai
+  - DOMAIN-SUFFIX,instagramstatic-a.akamaihd.net,Ai
+  - DOMAIN-SUFFIX,facebook.com,Ai
+  - DOMAIN-SUFFIX,facebook.net,Ai
+  - DOMAIN-SUFFIX,fb.com,Ai
+  - DOMAIN-SUFFIX,fb.me,Ai
+  - DOMAIN-SUFFIX,fb.watch,Ai
+  - DOMAIN-SUFFIX,fb.gg,Ai
+  - DOMAIN-SUFFIX,messenger.com,Ai
+  - DOMAIN-SUFFIX,fbsbx.com,Ai
+  - DOMAIN-SUFFIX,fbcdn.net,Ai
+  - DOMAIN-SUFFIX,omarea.com,国外代理
+  - DOMAIN-KEYWORD,mtalk.google.com,FCM推送
+  - RULE-SET,Emby,EMBY
+  - RULE-SET,Ai,Ai
+  - OR,((RULE-SET,cloudflare_ip,no-resolve),(RULE-SET,cloudflare_domain)),CloudFlare
+  - OR,((RULE-SET,google_ip,no-resolve),(RULE-SET,google_domain)),谷歌服务
+  - RULE-SET,microsoft_domain,微软服务
+  - RULE-SET,awavenue,广告拦截
+  - RULE-SET,proxy,国外代理
+  - OR,((RULE-SET,cn_ip),(RULE-SET,cn_domain),(RULE-SET,private_ip),(RULE-SET,private_domain)),国内直连
+  - MATCH,漏网之鱼
