@@ -1,15 +1,11 @@
-# Stash 专用配置（由 mihomo/mihomo.yaml 适配，2026-12-02）
-# 与 FlClash 版同源：策略组、规则集、Muse 20 条、规则顺序保持一致。
-# 按 Stash 官方 Wiki 适配的差异（原文件在 FlClash 里继续用，这份只给 Stash）：
-#   1. 全部 YAML 锚点已展开（不依赖解析器的锚点/合并键支持）。
-#   2. DNS 改写为 Stash 格式（default-nameserver / nameserver / fake-ip-filter 内联），
-#      原 mihomo 的 enhanced-mode、fake-ip-range、cache-algorithm、rule-set: 引用已去掉；
-#      awavenue 的 rcode 屏蔽 Stash 不支持，广告拦截靠规则层 RULE-SET,awavenue 处理。
-#   3. 删除 Stash 不支持的段：tun、listeners、sniffer、external-controller/ui、
-#      redir/tproxy 端口、type: dns 的 DNS_Hijack 节点及其 DST-PORT,53 规则、
-#      IN-NAME,proxy-in 规则（iOS 上 Stash 的 TUN 与 DNS 模块自带接管）。
-#   4. 广告拦截组去掉 PASS（Stash 内置策略只有 DIRECT/REJECT/REJECT-DROP 等，无 PASS）。
-#   5. .mrs 规则集保留：Stash 官方支持 domain/ipcidr 行为的 mrs 格式。
+# Stash 专用配置 · Smart 版（由 stash/Stash.yaml 派生，2026-12-02）
+# 与 url-test 版的唯一差别：6 个「XX自动」组由 type: url-test 改为 type: smart
+# （Stash 5.1 测试版新功能，官方文档 https://stash.wiki/proxy-protocols/smart-group）。
+# Smart 组按真实流量逐连接选节点，不再依赖定时测速；url / interval 对它不生效，已去掉。
+# 订阅节点纳入方式按官方示例用 include-all-providers，地区 filter 与图标保持原样。
+# policy-priority 未设置（默认权重 1）——想让某类节点优先/避让，告诉我节点名的规律再加。
+# 注意：Smart 会在优质节点间动态切换出口 IP，网银或风控严格的服务建议规则单独指向固定节点。
+# 其余内容（25 个组、31 条规则、13 个规则集、DNS、Muse 20 条）与 url-test 版完全一致。
 # 订阅：导入后把 proxy-providers.proxy1 的 url 改成你的订阅地址（与 FlClash 里填的同一个）。
 mode: rule
 log-level: silent
@@ -244,46 +240,34 @@ proxy-groups:
   exclude-filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hongkong|hong kong|\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan|\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore|\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京|\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Area.png
 - name: 香港自动
-  type: url-test
-  include-all: true
+  type: smart
+  include-all-providers: true
   filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hong ?kong)"
-  url: https://www.apple.com/library/test/success.html
-  interval: 200
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/HK.png
 - name: 台湾自动
-  type: url-test
-  include-all: true
+  type: smart
+  include-all-providers: true
   filter: "(?i)(\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan)"
-  url: https://www.apple.com/library/test/success.html
-  interval: 200
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/TW.png
 - name: 狮城自动
-  type: url-test
-  include-all: true
+  type: smart
+  include-all-providers: true
   filter: "(?i)(\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore)"
-  url: https://www.apple.com/library/test/success.html
-  interval: 200
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/SG.png
 - name: 日本自动
-  type: url-test
-  include-all: true
+  type: smart
+  include-all-providers: true
   filter: "(?i)(\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京)"
-  url: https://www.apple.com/library/test/success.html
-  interval: 200
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/JP.png
 - name: 美国自动
-  type: url-test
-  include-all: true
+  type: smart
+  include-all-providers: true
   filter: "(?i)(\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
-  url: https://www.apple.com/library/test/success.html
-  interval: 200
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/US.png
 - name: 其他自动
-  type: url-test
-  include-all: true
+  type: smart
+  include-all-providers: true
   exclude-filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hongkong|hong kong|\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan|\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore|\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京|\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
-  url: https://www.apple.com/library/test/success.html
-  interval: 200
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Filter.png
 rule-providers:
   Emby:
