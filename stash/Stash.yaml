@@ -379,6 +379,20 @@ rule-providers:
     url: https://raw.githubusercontent.com/Voidscap/plugins/main/stash/rules/tiktok.yaml
     path: ./rule_provider/tiktok.yaml
     interval: 86400
+  telegram:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Voidscap/plugins/main/stash/rules/telegram.yaml
+    path: ./rule_provider/telegram.yaml
+    interval: 86400
+  twitter:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/Voidscap/plugins/main/stash/rules/twitter.yaml
+    path: ./rule_provider/twitter.yaml
+    interval: 86400
 rules:
 - DOMAIN-SUFFIX,muse.ai,Ai
 - DOMAIN-SUFFIX,meta.ai,Ai
@@ -409,6 +423,8 @@ rules:
 - RULE-SET,microsoft_domain,微软服务
 - RULE-SET,awavenue,广告拦截
 - RULE-SET,tiktok,日本策略
+- RULE-SET,telegram,香港策略,no-resolve
+- RULE-SET,twitter,香港策略,no-resolve
 - RULE-SET,proxy,国外代理
 - OR,((RULE-SET,cn_ip),(RULE-SET,cn_domain),(RULE-SET,private_ip),(RULE-SET,private_domain)),国内直连
 - MATCH,漏网之鱼
