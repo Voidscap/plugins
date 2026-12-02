@@ -1,12 +1,3 @@
-# Stash 专用配置 · Smart 版（由 stash/Stash.yaml 派生，2026-12-02）
-# 与 url-test 版的唯一差别：6 个「XX自动」组由 type: url-test 改为 type: smart
-# （Stash 5.1 测试版新功能，官方文档 https://stash.wiki/proxy-protocols/smart-group）。
-# Smart 组按真实流量逐连接选节点，不再依赖定时测速；url / interval 对它不生效，已去掉。
-# 订阅节点纳入方式：Smart 组用 use 显式引用 proxy1（2026-12-02 实测 include-all-providers 在 TF 版上没把节点喂进 Smart 组，空组被 Stash 当作 DIRECT，已改）。地区 filter 与图标保持原样。
-# policy-priority 未设置（默认权重 1）——想让某类节点优先/避让，告诉我节点名的规律再加。
-# 注意：Smart 会在优质节点间动态切换出口 IP，网银或风控严格的服务建议规则单独指向固定节点。
-# 其余内容（25 个组、31 条规则、13 个规则集、DNS、Muse 20 条）与 url-test 版完全一致。
-# 订阅：导入后把 proxy-providers.proxy1 的 url 改成你的订阅地址（与 FlClash 里填的同一个）。
 mode: rule
 log-level: silent
 dns:
@@ -197,7 +188,7 @@ proxy-groups:
   - 香港自动
   include-all: true
   exclude-type: dns
-  filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hong ?kong)"
+  filter: '(?i)(🇭🇰|香港|\bhk\b|hong ?kong)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Hong_Kong.png
 - name: 台湾策略
   type: select
@@ -205,7 +196,7 @@ proxy-groups:
   - 台湾自动
   include-all: true
   exclude-type: dns
-  filter: "(?i)(\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan)"
+  filter: '(?i)(🇹🇼|台湾|\btw\b|taiwan)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Taiwan.png
 - name: 狮城策略
   type: select
@@ -213,7 +204,7 @@ proxy-groups:
   - 狮城自动
   include-all: true
   exclude-type: dns
-  filter: "(?i)(\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore)"
+  filter: '(?i)(🇸🇬|新加坡|\bsg\b|singapore)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Singapore.png
 - name: 日本策略
   type: select
@@ -221,7 +212,7 @@ proxy-groups:
   - 日本自动
   include-all: true
   exclude-type: dns
-  filter: "(?i)(\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京)"
+  filter: '(?i)(🇯🇵|日本|\bjp\b|japan|东京)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Japan.png
 - name: 美国策略
   type: select
@@ -229,7 +220,7 @@ proxy-groups:
   - 美国自动
   include-all: true
   exclude-type: dns
-  filter: "(?i)(\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  filter: '(?i)(🇺🇸|美国|\bus\b|united ?states)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/United_States.png
 - name: 其他策略
   type: select
@@ -237,44 +228,56 @@ proxy-groups:
   - 其他自动
   include-all: true
   exclude-type: dns
-  exclude-filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hongkong|hong kong|\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan|\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore|\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京|\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  exclude-filter: '(?i)(🇭🇰|香港|\bhk\b|hongkong|hong kong|🇹🇼|台湾|\btw\b|taiwan|🇸🇬|新加坡|\bsg\b|singapore|🇯🇵|日本|\bjp\b|japan|东京|🇺🇸|美国|\bus\b|united ?states)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Area.png
 - name: 香港自动
-  type: smart
+  type: url-test
   use:
-    - proxy1
-  filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hong ?kong)"
+  - proxy1
+  filter: '(?i)(🇭🇰|香港|\bhk\b|hong ?kong)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/HK.png
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
 - name: 台湾自动
-  type: smart
+  type: url-test
   use:
-    - proxy1
-  filter: "(?i)(\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan)"
+  - proxy1
+  filter: '(?i)(🇹🇼|台湾|\btw\b|taiwan)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/TW.png
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
 - name: 狮城自动
-  type: smart
+  type: url-test
   use:
-    - proxy1
-  filter: "(?i)(\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore)"
+  - proxy1
+  filter: '(?i)(🇸🇬|新加坡|\bsg\b|singapore)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/SG.png
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
 - name: 日本自动
-  type: smart
+  type: url-test
   use:
-    - proxy1
-  filter: "(?i)(\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京)"
+  - proxy1
+  filter: '(?i)(🇯🇵|日本|\bjp\b|japan|东京)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/JP.png
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
 - name: 美国自动
-  type: smart
+  type: url-test
   use:
-    - proxy1
-  filter: "(?i)(\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  - proxy1
+  filter: '(?i)(🇺🇸|美国|\bus\b|united ?states)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/US.png
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
 - name: 其他自动
-  type: smart
+  type: url-test
   use:
-    - proxy1
-  exclude-filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hongkong|hong kong|\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan|\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore|\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京|\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  - proxy1
+  exclude-filter: '(?i)(🇭🇰|香港|\bhk\b|hongkong|hong kong|🇹🇼|台湾|\btw\b|taiwan|🇸🇬|新加坡|\bsg\b|singapore|🇯🇵|日本|\bjp\b|japan|东京|🇺🇸|美国|\bus\b|united ?states)'
   icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Filter.png
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
 rule-providers:
   Emby:
     type: http
