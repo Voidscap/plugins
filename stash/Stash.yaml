@@ -1,0 +1,411 @@
+# Stash 专用配置（由 mihomo/mihomo.yaml 适配，2026-12-02）
+# 与 FlClash 版同源：策略组、规则集、Muse 20 条、规则顺序保持一致。
+# 按 Stash 官方 Wiki 适配的差异（原文件在 FlClash 里继续用，这份只给 Stash）：
+#   1. 全部 YAML 锚点已展开（不依赖解析器的锚点/合并键支持）。
+#   2. DNS 改写为 Stash 格式（default-nameserver / nameserver / fake-ip-filter 内联），
+#      原 mihomo 的 enhanced-mode、fake-ip-range、cache-algorithm、rule-set: 引用已去掉；
+#      awavenue 的 rcode 屏蔽 Stash 不支持，广告拦截靠规则层 RULE-SET,awavenue 处理。
+#   3. 删除 Stash 不支持的段：tun、listeners、sniffer、external-controller/ui、
+#      redir/tproxy 端口、type: dns 的 DNS_Hijack 节点及其 DST-PORT,53 规则、
+#      IN-NAME,proxy-in 规则（iOS 上 Stash 的 TUN 与 DNS 模块自带接管）。
+#   4. 广告拦截组去掉 PASS（Stash 内置策略只有 DIRECT/REJECT/REJECT-DROP 等，无 PASS）。
+#   5. .mrs 规则集保留：Stash 官方支持 domain/ipcidr 行为的 mrs 格式。
+# 订阅：导入后把 proxy-providers.proxy1 的 url 改成你的订阅地址（与 FlClash 里填的同一个）。
+mode: rule
+log-level: silent
+dns:
+  default-nameserver:
+  - 223.5.5.5
+  - 119.29.29.29
+  nameserver:
+  - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+  fake-ip-filter:
+  - +.stun.*.*
+  - +.stun.*.*.*
+  - +.stun.*.*.*.*
+  - +.stun.*.*.*.*.*
+  - lens.l.google.com
+  - '*.n.n.srv.nintendo.net'
+  - +.stun.playstation.net
+  - xbox.*.*.microsoft.com
+  - '*.*.xboxlive.com'
+  - '*.msftncsi.com'
+  - '*.msftconnecttest.com'
+  - '*.mcdn.bilivideo.cn'
+  - +.mtalk.google.com
+proxy-providers:
+  proxy1:
+    type: http
+    url: ''
+    path: ./proxy_provider/proxy1.yaml
+    interval: 86400
+    proxy: 订阅更新
+    health-check:
+      enable: true
+      url: https://www.apple.com/library/test/success.html
+      interval: 300
+      timeout: 1000
+      tolerance: 100
+proxy-groups:
+- name: 主要选择
+  type: select
+  proxies:
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Star.png
+- name: EMBY
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  include-all: true
+  exclude-type: dns
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Emby.png
+- name: Ai
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  include-all: true
+  exclude-type: dns
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/AI.png
+- name: FCM推送
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Mail.png
+- name: CloudFlare
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Cloudflare.png
+- name: 谷歌服务
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Google_Search.png
+- name: 微软服务
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Microsoft.png
+- name: 国外代理
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Global.png
+- name: 国内直连
+  type: select
+  proxies:
+  - DIRECT
+  - REJECT
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/China.png
+- name: DNS
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Domestic.png
+- name: 订阅更新
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Proxy.png
+- name: 广告拦截
+  type: select
+  proxies:
+  - REJECT
+  - REJECT-DROP
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Reject.png
+- name: 漏网之鱼
+  type: select
+  proxies:
+  - 主要选择
+  - 香港策略
+  - 台湾策略
+  - 狮城策略
+  - 日本策略
+  - 美国策略
+  - 其他策略
+  - 国内直连
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Final.png
+- name: 香港策略
+  type: select
+  proxies:
+  - 香港自动
+  include-all: true
+  exclude-type: dns
+  filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hong ?kong)"
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Hong_Kong.png
+- name: 台湾策略
+  type: select
+  proxies:
+  - 台湾自动
+  include-all: true
+  exclude-type: dns
+  filter: "(?i)(\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan)"
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Taiwan.png
+- name: 狮城策略
+  type: select
+  proxies:
+  - 狮城自动
+  include-all: true
+  exclude-type: dns
+  filter: "(?i)(\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore)"
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Singapore.png
+- name: 日本策略
+  type: select
+  proxies:
+  - 日本自动
+  include-all: true
+  exclude-type: dns
+  filter: "(?i)(\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京)"
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Japan.png
+- name: 美国策略
+  type: select
+  proxies:
+  - 美国自动
+  include-all: true
+  exclude-type: dns
+  filter: "(?i)(\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/United_States.png
+- name: 其他策略
+  type: select
+  proxies:
+  - 其他自动
+  include-all: true
+  exclude-type: dns
+  exclude-filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hongkong|hong kong|\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan|\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore|\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京|\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Area.png
+- name: 香港自动
+  type: url-test
+  include-all: true
+  filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hong ?kong)"
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/HK.png
+- name: 台湾自动
+  type: url-test
+  include-all: true
+  filter: "(?i)(\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan)"
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/TW.png
+- name: 狮城自动
+  type: url-test
+  include-all: true
+  filter: "(?i)(\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore)"
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/SG.png
+- name: 日本自动
+  type: url-test
+  include-all: true
+  filter: "(?i)(\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京)"
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/JP.png
+- name: 美国自动
+  type: url-test
+  include-all: true
+  filter: "(?i)(\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/US.png
+- name: 其他自动
+  type: url-test
+  include-all: true
+  exclude-filter: "(?i)(\U0001F1ED\U0001F1F0|香港|\bhk\b|hongkong|hong kong|\U0001F1F9\U0001F1FC|台湾|\btw\b|taiwan|\U0001F1F8\U0001F1EC|新加坡|\bsg\b|singapore|\U0001F1EF\U0001F1F5|日本|\bjp\b|japan|东京|\U0001F1FA\U0001F1F8|美国|\bus\b|united ?states)"
+  url: https://www.apple.com/library/test/success.html
+  interval: 200
+  icon: https://gitlab.com/akikawa/backup/-/raw/main/IconSet/Color/Filter.png
+rule-providers:
+  Emby:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://gist.githubusercontent.com/uonou/8be8ddc18f7d87b652608f3a02c7be86/raw/emby.yaml
+    path: ./rule_provider/Emby.yaml
+    interval: 86400
+  Ai:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/DustinWin/ruleset_geodata/refs/heads/mihomo-ruleset/ai.mrs
+    path: ./rule_provider/ai.mrs
+    interval: 86400
+  cloudflare_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/cloudflare.mrs
+    path: ./rule_provider/cloudflare_ip.mrs
+    interval: 86400
+  cloudflare_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/cloudflare.mrs
+    path: ./rule_provider/cloudflare_domain.mrs
+    interval: 86400
+  google_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/google.mrs
+    path: ./rule_provider/google_ip.mrs
+    interval: 86400
+  google_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/google.mrs
+    path: ./rule_provider/google_domain.mrs
+    interval: 86400
+  microsoft_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/microsoft.mrs
+    path: ./rule_provider/microsoft_domain.mrs
+    interval: 86400
+  proxy:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/DustinWin/ruleset_geodata/raw/refs/heads/mihomo-ruleset/proxy.mrs
+    path: ./rule_provider/proxy.mrs
+    interval: 86400
+  cn_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/cn.mrs
+    path: ./rule_provider/cn_ip.mrs
+    interval: 86400
+  private_ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/private.mrs
+    path: ./rule_provider/private_ip.mrs
+    interval: 86400
+  cn_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/cn.mrs
+    path: ./rule_provider/cn_domain.mrs
+    interval: 86400
+  private_domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/private.mrs
+    path: ./rule_provider/private_domain.mrs
+    interval: 86400
+  awavenue:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.mrs
+    path: ./rule_provider/awavenue.mrs
+    interval: 86400
+rules:
+- DOMAIN-SUFFIX,muse.ai,Ai
+- DOMAIN-SUFFIX,meta.ai,Ai
+- DOMAIN-SUFFIX,metaaivm.com,Ai
+- DOMAIN-SUFFIX,meta.com,Ai
+- DOMAIN-SUFFIX,metaaiusercontent.com,Ai
+- DOMAIN-SUFFIX,atmeta.com,Ai
+- DOMAIN-SUFFIX,llama.com,Ai
+- DOMAIN-SUFFIX,llamameta.net,Ai
+- DOMAIN-SUFFIX,instagram.com,Ai
+- DOMAIN-SUFFIX,cdninstagram.com,Ai
+- DOMAIN-SUFFIX,instagramstatic-a.akamaihd.net,Ai
+- DOMAIN-SUFFIX,facebook.com,Ai
+- DOMAIN-SUFFIX,facebook.net,Ai
+- DOMAIN-SUFFIX,fb.com,Ai
+- DOMAIN-SUFFIX,fb.me,Ai
+- DOMAIN-SUFFIX,fb.watch,Ai
+- DOMAIN-SUFFIX,fb.gg,Ai
+- DOMAIN-SUFFIX,messenger.com,Ai
+- DOMAIN-SUFFIX,fbsbx.com,Ai
+- DOMAIN-SUFFIX,fbcdn.net,Ai
+- DOMAIN-SUFFIX,omarea.com,国外代理
+- DOMAIN-KEYWORD,mtalk.google.com,FCM推送
+- RULE-SET,Emby,EMBY
+- RULE-SET,Ai,Ai
+- OR,((RULE-SET,cloudflare_ip,no-resolve),(RULE-SET,cloudflare_domain)),CloudFlare
+- OR,((RULE-SET,google_ip,no-resolve),(RULE-SET,google_domain)),谷歌服务
+- RULE-SET,microsoft_domain,微软服务
+- RULE-SET,awavenue,广告拦截
+- RULE-SET,proxy,国外代理
+- OR,((RULE-SET,cn_ip),(RULE-SET,cn_domain),(RULE-SET,private_ip),(RULE-SET,private_domain)),国内直连
+- MATCH,漏网之鱼
