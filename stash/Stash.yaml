@@ -25,6 +25,8 @@ proxy-providers:
   proxy1:
     type: http
     url: ''
+    headers:
+      User-Agent: clash mihomo
     path: ./proxy_provider/proxy1.yaml
     interval: 86400
     proxy: 订阅更新
