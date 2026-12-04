@@ -1,0 +1,34 @@
+# Muse + Meta 全家分流规则集（Egern 版）
+# 2026-12-04 整合自九秘配置里的 20 条单列规则，另补 ddgksf2013 Ai.yaml 里的 3 个 Muse 精确域名。
+# 用法：在 Egern 配置里以 rule_set 引用本文件，策略组按需指定。
+# 仓库：https://github.com/Voidscap/plugins
+
+domain_set:
+  - production.museai.com
+  - meta-ohttp-config-prod.fastly-edge.com
+  - meta-ohttp-relay-prod.fastly-edge.com
+
+domain_suffix_set:
+  # Muse / Meta AI
+  - muse.ai
+  - metaaivm.com
+  - metaaiusercontent.com
+  - meta.ai
+  - meta.com
+  - atmeta.com
+  - llama.com
+  - llamameta.net
+  # Facebook
+  - facebook.com
+  - facebook.net
+  - fb.com
+  - fb.me
+  - fb.watch
+  - fb.gg
+  - messenger.com
+  - fbsbx.com
+  - fbcdn.net
+  # Instagram
+  - instagram.com
+  - cdninstagram.com
+  - instagramstatic-a.akamaihd.net
