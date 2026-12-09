@@ -13,15 +13,16 @@ function mask(ip){if(!maskIp||!ip)return ip||'—';const p=ip.split('.');return 
 (async()=>{
  try{
   const [repR,ai,ex]=await Promise.all([get('https://ipx.al/api/report/self',15000),
-   Promise.all(AI.map(async s=>{if(!s[1]){const r=await get('https://ipinfo.io/json',4000);try{const j=JSON.parse(r.body);return[s[0],BLOCK.google.includes(j.country)?'🔴':'🟡'];}catch(e){return[s[0],'🟡'];}}const o=await trace(s[1]);return[s[0],!o?'🔴':BLOCK[s[2]].includes(o.loc)?'🔴':'🟢'];})),
+   Promise.all(AI.map(async s=>{if(!s[1]){const r=await get('https://ipinfo.io/json',4000);try{const j=JSON.parse(r.body);return[s[0],BLOCK.google.includes(j.country)?'✗':'?'];}catch(e){return[s[0],'?'];}}const o=await trace(s[1]);return[s[0],!o?'✗':BLOCK[s[2]].includes(o.loc)?'✗':'✓'];})),
    trace('https://www.cloudflare.com/cdn-cgi/trace')]);
   const rep=JSON.parse(repR.body);const loc=(ex&&ex.loc)||(rep.location&&rep.location.country);
-  const stream=await Promise.all(STREAM.map(async s=>{const[ms,own]=await Promise.all([get(s[1]+'?_='+Math.random(),6000),s[4]?trace(s[4]):null]);const l=own?own.loc:loc;if(!ms)return[s[0],'🔴'];if(!l)return[s[0],'🟡'];return[s[0],(s[2]==='b'?!s[3].includes(l):s[3].includes(l))?'🟢':'🔴'];}));
+  const stream=await Promise.all(STREAM.map(async s=>{const[ms,own]=await Promise.all([get(s[1]+'?_='+Math.random(),6000),s[4]?trace(s[4]):null]);const l=own?own.loc:loc;if(!ms)return[s[0],'✗'];if(!l)return[s[0],'?'];return[s[0],(s[2]==='b'?!s[3].includes(l):s[3].includes(l))?'✓':'✗'];}));
   const h=rep.health||{},cc=(rep.location&&rep.location.country)||'',city=(rep.location&&rep.location.city)||'';
   const type={hosting:'机房/云',residential:'家宽',mobile:'移动',corporate:'企业'}[(rep.type&&rep.type.verdict)]||'未知类型';
   const nat={native:'原生',broadcast:'广播'}[(rep.native&&rep.native.verdict)]||'';
-  const aiOk=ai.filter(x=>x[1]!=='🔴').length,stOk=stream.filter(x=>x[1]==='🟢').length;
-  const lines=[cc+(city?' · '+city:'')+'  '+h.score+'分 '+(h.grade||''),mask(rep.ip)+'  '+(rep.asn?'AS'+rep.asn+' ':'')+((rep.org||'').split(' - ')[0]),nat+' · '+type,'AI '+aiOk+'/8：'+ai.map(x=>x[1]+x[0]).join(' '),'流媒体 '+stOk+'/12：'+stream.map(x=>x[1]+x[0]).join(' '),label];
+  const aiOk=ai.filter(x=>x[1]!=='✗').length,stOk=stream.filter(x=>x[1]==='✓').length;
+  const fmt=a=>a.map(x=>x[1]+x[0]).join('  ');
+  const lines=[cc+(city?' · '+city:'')+' · '+h.score+'分 '+(h.grade||''),mask(rep.ip)+' · '+(rep.asn?'AS'+rep.asn+' ':'')+((rep.org||'').split(' - ')[0]),nat+' · '+type,'AI '+aiOk+'/8  '+fmt(ai.slice(0,4)),'        '+fmt(ai.slice(4)),'流媒体 '+stOk+'/12  '+fmt(stream.slice(0,3)),'        '+fmt(stream.slice(3,6)),'        '+fmt(stream.slice(6,9)),'        '+fmt(stream.slice(9))];
   $done({title:'IP 健康',content:lines.join('\n'),icon:'shield.checkered','icon-color':'#34C759'});
  }catch(e){$done({title:'IP 健康',content:'加载失败：'+e,icon:'exclamationmark.triangle.fill','icon-color':'#FF9500'});}
 })();
