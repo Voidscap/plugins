@@ -1,0 +1,10 @@
+#!name=IP 健康面板
+#!desc=显示当前出口IP的健康分、原生/机房类型、ASN、AI和流媒体可用情况（Egern 版转换，面板文字版）
+#!author=Muse for Candy (Surge conversion by S)
+#!category=Panel
+
+[Panel]
+ip-health=script-name=ip-health,update-interval=600
+
+[Script]
+ip-health=type=generic,timeout=30,script-path=https://raw.githubusercontent.com/Voidscap/plugins/main/surge/ip-health/ip-health.js,argument=POLICY=&MASK_IP=true&LABEL=IP
