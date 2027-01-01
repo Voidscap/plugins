@@ -1,0 +1,3 @@
+# Pachat 分流规则（江哥 2026-12-30）
+# 用法：RULE-SET,<本链接>,<你的策略组名>
+DOMAIN-SUFFIX,pachat.ai
